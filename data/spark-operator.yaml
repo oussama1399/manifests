@@ -17,3 +17,14 @@ spec:
       - name: spark-operator
         image: busybox
         command: ["/bin/sh","-c","sleep 3650d"]
+        env:
+        - name: HADOOP_CONF_DIR
+          value: /etc/hadoop/conf
+        volumeMounts:
+        - name: hdfs-config
+          mountPath: /etc/hadoop/conf
+          readOnly: true
+      volumes:
+      - name: hdfs-config
+        configMap:
+          name: hdfs-client-config
