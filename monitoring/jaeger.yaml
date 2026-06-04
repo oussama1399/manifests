@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jaeger
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jaeger
+  template:
+    metadata:
+      labels:
+        app: jaeger
+    spec:
+      containers:
+      - name: jaeger
+        image: jaegertracing/all-in-one:1.41
+        ports:
+        - containerPort: 16686
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: jaeger-svc
+  namespace: monitoring
+spec:
+  selector:
+    app: jaeger
+  ports:
+  - port: 16686
+    targetPort: 16686
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: jaeger-route
+  namespace: monitoring
+spec:
+  to:
+    kind: Service
+    name: jaeger-svc
+  port:
+    targetPort: 16686

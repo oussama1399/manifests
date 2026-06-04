@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kubeflow-hub
+  namespace: training
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kubeflow-hub
+  template:
+    metadata:
+      labels:
+        app: kubeflow-hub
+    spec:
+      containers:
+      - name: hub
+        image: busybox
+        command: ["/bin/sh","-c","sleep 3650d"]
