@@ -1,3 +1,6 @@
+# Training Job (placeholder)
+# Jobs run a one-off task. Use a Job to execute training scripts that should
+# terminate when completed. Mount HDFS config if the job reads/writes from HDFS.
 apiVersion: batch/v1
 kind: Job
 metadata:
@@ -14,3 +17,26 @@ spec:
       - name: trainer
         image: busybox
         command: ["/bin/sh","-c","echo 'training (placeholder)'; sleep 30"]
+        # Set HADOOP_CONF_DIR and mount the ConfigMap when accessing HDFS
+        env:
+        - name: HADOOP_CONF_DIR
+          value: /etc/hadoop/conf
+        volumeMounts:
+        - name: hdfs-config
+          mountPath: /etc/hadoop/conf
+          readOnly: true
+      volumes:
+      - name: hdfs-config
+        configMap:
+          name: hdfs-client-config
+        env:
+        - name: HADOOP_CONF_DIR
+          value: /etc/hadoop/conf
+        volumeMounts:
+        - name: hdfs-config
+          mountPath: /etc/hadoop/conf
+          readOnly: true
+      volumes:
+      - name: hdfs-config
+        configMap:
+          name: hdfs-client-config

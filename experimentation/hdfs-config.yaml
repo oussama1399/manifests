@@ -1,0 +1,33 @@
+## HDFS client ConfigMap for experimentation namespace
+# Use this ConfigMap to mount Hadoop client configuration into notebooks
+# and experimentation workloads so they can access HDFS.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hdfs-client-config
+  namespace: experimentation
+data:
+  core-site.xml: |
+    <?xml version="1.0"?>
+    <configuration>
+      <property>
+        <name>fs.defaultFS</name>
+        <value>hdfs://hdfs:8020</value>
+      </property>
+      <property>
+        <name>io.file.buffer.size</name>
+        <value>131072</value>
+      </property>
+    </configuration>
+  hdfs-site.xml: |
+    <?xml version="1.0"?>
+    <configuration>
+      <property>
+        <name>dfs.replication</name>
+        <value>1</value>
+      </property>
+      <property>
+        <name>dfs.client.use.datanode.hostname</name>
+        <value>true</value>
+      </property>
+    </configuration>

@@ -1,3 +1,7 @@
+## Prometheus configuration and deployment
+## ConfigMap holds the prometheus.yml scrape configuration. The Deployment
+## mounts the config and runs Prometheus. Service exposes Prometheus inside
+## the cluster for scraping and access.
 apiVersion: v1
 kind: ConfigMap
 metadata:

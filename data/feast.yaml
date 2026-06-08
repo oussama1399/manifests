@@ -1,3 +1,6 @@
+# Feast feature-store deployment (placeholder)
+# Replace the image and commands with the actual Feast service images
+# and startup commands. Feast typically requires connectivity to an
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -15,5 +18,73 @@ spec:
     spec:
       containers:
       - name: feast
-        image: busybox
-        command: ["/bin/sh","-c","sleep 3650d"]
+        image: feastdev/feature-server:0.31.1
+        ports:
+        - containerPort: 6566
+          name: http
+        volumeMounts:
+        - name: hadoop-config
+          mountPath: /etc/hadoop/conf
+          labels:
+            app: feast
+          readOnly: true
+        - name: feast-config
+          mountPath: /etc/feast
+          readOnly: true
+        env:
+        - name: HADOOP_CONF_DIR
+          value: "/etc/hadoop/conf"
+        - name: FEAST_USAGE
+          value: "False"
+        - name: FEAST_TELEMETRY
+          value: "False"
+        resources:
+          requests:
+                # Placeholder image - replace with a real Feast service image
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+        command:
+        - feast
+        - serve
+        args:
+        - --host
+        - "0.0.0.0"
+        - --port
+        - "6566"
+      volumes:
+      - name: hadoop-config
+        configMap:
+          name: hdfs-client-config
+      - name: feast-config
+        configMap:
+          name: feast-config
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: feast-svc
+  namespace: data
+spec:
+  selector:
+    app: feast
+  ports:
+  - port: 6566
+    targetPort: 6566
+    name: http
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: feast-route
+  namespace: data
+spec:
+  to:
+    kind: Service
+    name: feast-svc
+  port:
+    targetPort: 6566

@@ -1,0 +1,32 @@
+## HDFS client config for serving namespace
+## Mount this ConfigMap into inference servers that need to read models/artifacts
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: hdfs-client-config
+  namespace: serving
+data:
+  core-site.xml: |
+    <?xml version="1.0"?>
+    <configuration>
+      <property>
+        <name>fs.defaultFS</name>
+        <value>hdfs://hdfs:8020</value>
+      </property>
+      <property>
+        <name>io.file.buffer.size</name>
+        <value>131072</value>
+      </property>
+    </configuration>
+  hdfs-site.xml: |
+    <?xml version="1.0"?>
+    <configuration>
+      <property>
+        <name>dfs.replication</name>
+        <value>1</value>
+      </property>
+      <property>
+        <name>dfs.client.use.datanode.hostname</name>
+        <value>true</value>
+      </property>
+    </configuration>

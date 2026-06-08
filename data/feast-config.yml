@@ -1,0 +1,29 @@
+# Configuration file for Feast (if used) - this YAML may contain configuration
+# values or placeholders used by Feast components. Keep in mind this is a project
+# specific file; adjust values to match your environment.
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: feast-config
+  namespace: data
+data:
+  feature_store.yaml: |
+    project: reclamacions_datalab
+    provider: local
+    registry:
+      registry_type: sql
+      path: postgresql://feast_user:feast_pass@postgres-svc:5432/feast_registry
+      cache_ttl_seconds: 60
+    online_store:
+      type: postgres
+      host: postgres-svc
+      port: 5432
+      database: feast_online
+      user: feast_user
+      password: feast_pass
+    offline_store:
+      type: file
+    entity_key_serialization_version: 2
+
+    

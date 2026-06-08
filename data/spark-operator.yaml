@@ -1,8 +1,14 @@
+## Spark Operator deployment (placeholder)
+## The Spark Operator manages SparkApplication CRDs on Kubernetes.
+## Replace this placeholder with the official Spark Operator image and
+## configuration that matches your cluster and RBAC settings.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: spark-operator
   namespace: data
+  labels:
+    app: spark-operator
 spec:
   replicas: 1
   selector:
@@ -15,8 +21,21 @@ spec:
     spec:
       containers:
       - name: spark-operator
+        # Placeholder image - replace with upstream operator image
         image: busybox
         command: ["/bin/sh","-c","sleep 3650d"]
+        # HADOOP_CONF_DIR and mount are configured to allow Spark jobs to access HDFS
+        env:
+        - name: HADOOP_CONF_DIR
+          value: /etc/hadoop/conf
+        volumeMounts:
+        - name: hdfs-config
+          mountPath: /etc/hadoop/conf
+          readOnly: true
+      volumes:
+      - name: hdfs-config
+        configMap:
+          name: hdfs-client-config
         env:
         - name: HADOOP_CONF_DIR
           value: /etc/hadoop/conf

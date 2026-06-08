@@ -1,8 +1,23 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: evidently-data-pvc
+  namespace: monitoring
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi  # Espace pour stocker les rapports JSON de dérive
+
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
-  name: evidently
-  namespace: experimentation
+  name: evidently-ui
+  namespace: monitoring
+  labels:
+    app: evidently
 spec:
   replicas: 1
   selector:
@@ -15,5 +30,58 @@ spec:
     spec:
       containers:
       - name: evidently
-        image: busybox
-        command: ["/bin/sh","-c","sleep 3650d"]
+        # Image officielle du serveur Evidently (Evidently UI)
+        image: evidently/evidently-service:latest 
+        ports:
+        - containerPort: 8000
+          name: http
+        volumeMounts:
+        - name: evidently-storage
+          mountPath: /app/evidently_ui_data  # Là où Evidently sauvegarde les dashboards
+        - name: hadoop-config
+          mountPath: /etc/hadoop/conf
+          readOnly: true
+        env:
+        - name: HADOOP_CONF_DIR
+          value: "/etc/hadoop/conf" # Pour qu'Evidently puisse lire les données historiques sur HDFS et comparer avec les nouvelles
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "250m"
+          limits:
+            memory: "1Gi"
+            cpu: "500m"
+      volumes:
+      - name: evidently-storage
+        persistentVolumeClaim:
+          claimName: evidently-data-pvc
+      - name: hadoop-config
+        configMap:
+          name: hdfs-client-config # Assure-toi que ce ConfigMap existe aussi dans le namespace 'monitoring'
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: evidently-svc
+  namespace: monitoring
+spec:
+  selector:
+    app: evidently
+  ports:
+  - port: 8000
+    targetPort: 8000
+    name: http
+
+---
+apiVersion: route.openshift.io/v1
+kind: Route
+metadata:
+  name: evidently-route
+  namespace: monitoring
+spec:
+  to:
+    kind: Service
+    name: evidently-svc
+  port:
+    targetPort: 8000

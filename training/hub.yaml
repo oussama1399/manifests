@@ -1,8 +1,12 @@
+# Kubeflow Hub (Model Registry) placeholder
+# Replace with actual Kubeflow Hub / MLMD components and storage backends.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: kubeflow-hub
   namespace: training
+  labels:
+    app: kubeflow-hub
 spec:
   replicas: 1
   selector:

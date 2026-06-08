@@ -1,8 +1,13 @@
+# Kubeflow Notebook deployment, Service and OpenShift Route
+# This deploys a Jupyter notebook server (placeholder). The Service exposes
+# the notebook inside the cluster; the Route provides an external URL on OpenShift.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: kubeflow-notebook
   namespace: experimentation
+  labels:
+    app: kubeflow-notebook
 spec:
   replicas: 1
   selector:
@@ -15,6 +20,7 @@ spec:
     spec:
       containers:
       - name: notebook
+        # Production: use a controlled image with security patches
         image: jupyter/minimal-notebook
         ports:
         - containerPort: 8888
@@ -39,6 +45,7 @@ metadata:
   name: kubeflow-notebook-route
   namespace: experimentation
 spec:
+  # Route maps an external hostname to the Service in OpenShift
   to:
     kind: Service
     name: kubeflow-notebook-svc

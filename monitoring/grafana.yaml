@@ -1,8 +1,13 @@
+## Grafana deployment, Service and Route
+## Grafana visualizes metrics from Prometheus. You can mount datasources
+## or import dashboards via ConfigMaps or sidecar containers.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: grafana
   namespace: monitoring
+  labels:
+    app: grafana
 spec:
   replicas: 1
   selector:

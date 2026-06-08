@@ -1,8 +1,14 @@
+## KServe inference API (placeholder)
+## KServe provides model serving capabilities. In production, replace this
+## placeholder with the official KServe controller and proper inference
+## runtime pods (KFServing / KServe inference servers).
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: kserve
   namespace: serving
+  labels:
+    app: kserve
 spec:
   replicas: 1
   selector:
@@ -15,8 +21,21 @@ spec:
     spec:
       containers:
       - name: kserve
+        # Placeholder image - replace with an inference runtime or kserve image
         image: busybox
         command: ["/bin/sh","-c","sleep 3650d"]
+        # If the inference server needs HDFS access, mount the config here
+        env:
+        - name: HADOOP_CONF_DIR
+          value: /etc/hadoop/conf
+        volumeMounts:
+        - name: hdfs-config
+          mountPath: /etc/hadoop/conf
+          readOnly: true
+      volumes:
+      - name: hdfs-config
+        configMap:
+          name: hdfs-client-config
 
 ---
 apiVersion: v1

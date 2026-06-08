@@ -1,8 +1,14 @@
+## Jaeger tracing deployment, Service and Route
+## Jaeger collects distributed traces; deploy the all-in-one only for
+## development. For production, prefer a distributed Jaeger deployment with
+## separate components and persistent storage.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: jaeger
   namespace: monitoring
+  labels:
+    app: jaeger
 spec:
   replicas: 1
   selector:

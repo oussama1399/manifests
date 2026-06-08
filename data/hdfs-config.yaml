@@ -1,9 +1,14 @@
+## HDFS client configuration (core-site.xml + hdfs-site.xml)
+## This ConfigMap injects Hadoop client configuration files into workloads
+## that need to access HDFS. Mount the ConfigMap at the path referenced by
+## the `HADOOP_CONF_DIR` environment variable inside containers.
 apiVersion: v1
 kind: ConfigMap
 metadata:
   name: hdfs-client-config
   namespace: data
 data:
+  # core-site.xml defines the default filesystem (namenode address)
   core-site.xml: |
     <?xml version="1.0"?>
     <configuration>
@@ -16,12 +21,13 @@ data:
         <value>131072</value>
       </property>
     </configuration>
+  # hdfs-site.xml contains HDFS-specific runtime properties
   hdfs-site.xml: |
     <?xml version="1.0"?>
     <configuration>
       <property>
         <name>dfs.replication</name>
-        <value>3</value>
+        <value>1</value>
       </property>
       <property>
         <name>dfs.client.use.datanode.hostname</name>
